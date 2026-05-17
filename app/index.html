@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DOOMSDAY IS COMING</title>
+
+  <!-- Preconnect Google Fonts for Gotham/Montserrat feel -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;800;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css">
+
+  <style>
+    /* Additional custom adjustments for the premium experience */
+    .icon-button svg {
+      width: 1.28rem;
+      height: 1.28rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Toggle icon state visually */
+    .icon-button[aria-pressed="false"] .sound-wave {
+      display: none;
+    }
+
+    .icon-button[aria-pressed="false"] .mute-line {
+      display: block;
+    }
+
+    .icon-button[aria-pressed="true"] .sound-wave {
+      display: block;
+    }
+
+    .icon-button[aria-pressed="true"] .mute-line {
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="stage">
+    <!-- Atmosphere & Background FX -->
+    <div class="atmosphere">
+      <div class="smoke smoke-a"></div>
+      <div class="smoke smoke-b"></div>
+      <div class="smoke smoke-c"></div>
+      <div class="smoke smoke-d"></div>
+      <div class="smoke smoke-e"></div>
+      <div class="starfield"></div>
+      <div class="starfield starfield-dense"></div>
+      <div class="teaser-ring"></div>
+    </div>
+
+    <!-- Countdown Panel -->
+    <div class="countdown-panel">
+      <h1 class="kicker" id="kickerText">DOOMSDAY IS COMING</h1>
+      <div class="counter">
+        <!-- Months -->
+        <div class="time-block">
+          <div class="value" id="months"></div>
+          <div class="label">Months</div>
+        </div>
+        <div class="colon">:</div>
+
+        <!-- Days -->
+        <div class="time-block">
+          <div class="value" id="days"></div>
+          <div class="label">Days</div>
+        </div>
+        <div class="colon">:</div>
+
+        <!-- Hours -->
+        <div class="time-block">
+          <div class="value" id="hours"></div>
+          <div class="label">Hours</div>
+        </div>
+        <div class="colon">:</div>
+
+        <!-- Minutes -->
+        <div class="time-block">
+          <div class="value" id="minutes"></div>
+          <div class="label">Minutes</div>
+        </div>
+        <div class="colon">:</div>
+
+        <!-- Seconds -->
+        <div class="time-block">
+          <div class="value" id="seconds"></div>
+          <div class="label">Seconds</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Controls Panel -->
+    <div class="controls">
+      <!-- Settings Button (Gear Icon) -->
+      <button class="icon-button" id="settingsToggle" title="Open Settings" style="margin-right: 8px;">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path
+            d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z">
+          </path>
+        </svg>
+      </button>
+
+      <!-- Sound Control Button (Speaker Icon) -->
+      <button class="icon-button" id="soundToggle" aria-pressed="false" title="Start sound">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15" class="mute-line"></line>
+          <line x1="17" y1="9" x2="23" y2="15" class="mute-line"></line>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07" class="sound-wave"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14" class="sound-wave"></path>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal">
+      <div class="modal-content">
+        <span class="close-btn" id="closeSettings">&times;</span>
+        <h2>Clock & Timer Settings</h2>
+
+        <div class="setting-group">
+          <label>Mode:</label>
+          <div class="radio-group">
+            <label><input type="radio" name="timerMode" value="default" checked> Doomsday Clock</label>
+            <label><input type="radio" name="timerMode" value="custom"> Custom Timer / Alarm</label>
+          </div>
+        </div>
+
+        <div id="customTimerInputs" class="setting-group" style="display: none;">
+          <div class="input-row">
+            <label>Duration:</label>
+            <input type="number" id="timerMinutes" min="0" max="999" value="5"> <span class="input-label">Min</span>
+            <input type="number" id="timerSeconds" min="0" max="59" value="0"> <span class="input-label">Sec</span>
+          </div>
+          <p class="or-divider">─ OR ─</p>
+          <div class="input-row">
+            <label for="timerTarget">Target Date:</label>
+            <input type="datetime-local" id="timerTarget">
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <label><input type="checkbox" id="themeEnabled" checked> Play Cinematic Theme Music in background</label>
+        </div>
+
+        <div class="setting-group">
+          <label><input type="checkbox" id="alarmEnabled" checked> Enable Doomsday Alarm when done</label>
+        </div>
+
+        <div class="setting-group" id="alarmSoundSelection">
+          <label for="alarmSound">Alarm Sound Select:</label>
+          <div class="input-row">
+            <select id="alarmSound"
+              style="background: rgba(255, 255, 255, 0.08); border: 1px solid var(--control-line); color: white; padding: 0.5rem; border-radius: 4px; font-family: inherit; font-size: 0.9rem; width: 100%; cursor: pointer;">
+              <option value="Avengers doomsday sound.mp3" selected>Avengers Doomsday Theme</option>
+              <option value="doomsday-clock.mp3">Doomsday Clock Tick/Alarm</option>
+            </select>
+          </div>
+        </div>
+
+        <button id="applySettings" class="btn">Apply & Initialize</button>
+      </div>
+    </div>
+
+    <!-- Alarm Full-screen Overlay -->
+    <div id="alarmOverlay" class="alarm-overlay">
+      <div class="alarm-content doomsday-threat">
+        <img src="doomsday.png" alt="Doomsday Is Coming" class="doomsday-image">
+        <h1 class="glow-text-green">I AM COMING</h1>
+        <p class="threat-sub">THE HOUR HAS ARRIVED.</p>
+        <button id="stopAlarmBtn" class="btn alarm-btn">DISMISS ALARM</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Audio Elements -->
+  <audio id="themeAudio" src="Avengers doomsday sound.mp3" loop></audio>
+  <audio id="alarmAudio" src="Avengers doomsday sound.mp3" loop></audio>
+  <audio id="tickAudio" src="tick.mp3" loop></audio>
+
+  <script src="app.js"></script>
+</body>
+
+</html>

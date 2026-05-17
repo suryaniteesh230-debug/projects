@@ -1,0 +1,780 @@
+:root {
+  color-scheme: dark;
+  --background: #050505;
+  --text: #ffffff;
+  --soft-text: rgba(255, 255, 255, 0.78);
+  --glow: rgba(255, 255, 255, 0.15);
+  --control-line: rgba(255, 255, 255, 0.18);
+  --digit-height: 0.9em;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  background: var(--background);
+  color: var(--text);
+  font-family: "Gotham", "Montserrat", "Aptos Display", "Arial", sans-serif;
+}
+
+.stage {
+  position: relative;
+  min-height: 100%;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  background: url('bg.jpg') no-repeat center center / cover;
+}
+
+.stage::before,
+.stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.stage::before {
+  z-index: -1;
+  background:
+    /* Volumetric light beam shining down from the top center */
+    radial-gradient(ellipse at 50% 0%, rgba(140, 255, 140, 0.35) 0%, transparent 68%),
+    /* Dark bottom shadow to ensure countdown text pops */
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.1) 0%, rgba(0, 0, 0, 0.85) 90%),
+    /* Soft scanning lines */
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.012) 0 1px, transparent 1px 4px);
+  opacity: 0.85;
+}
+
+.stage::after {
+  z-index: 3;
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.015), transparent 12% 88%, rgba(255, 255, 255, 0.015)),
+    linear-gradient(180deg, transparent 60%, rgba(0, 0, 0, 0.7) 100%);
+  mix-blend-mode: screen;
+  opacity: 0.38;
+}
+
+.atmosphere {
+  position: absolute;
+  inset: -18vmax;
+  z-index: -2;
+  overflow: hidden;
+  background:
+    /* Soft green ambient top glow */
+    radial-gradient(ellipse at 50% 0%, rgba(140, 255, 140, 0.18) 0%, transparent 52%);
+  filter: contrast(1.15);
+  animation: drift 28s ease-in-out infinite alternate;
+}
+
+.atmosphere::before,
+.atmosphere::after,
+.smoke,
+.starfield,
+.teaser-ring {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+}
+
+.atmosphere::before {
+  content: "";
+  inset: 0;
+  background:
+    /* Light rays from top */
+    linear-gradient(92deg, transparent 0 18%, rgba(140, 255, 140, 0.06) 22%, transparent 28% 72%, rgba(140, 255, 140, 0.05) 78%, transparent 84%);
+  opacity: 0.65;
+  animation: rotateSlow 54s linear infinite;
+}
+
+/* Circles removed */
+.atmosphere::after {
+  display: none;
+}
+
+.smoke {
+  width: 120vmax; /* Wide shape for horizontal mist banks */
+  height: 40vmax;  /* Thin height */
+  border-radius: 50%; /* Oval shape, not circle */
+  filter: blur(75px); /* Heavy blur for soft mist feel */
+  opacity: 0.45; /* Increased opacity for thicker mist */
+  mix-blend-mode: screen;
+  background:
+    linear-gradient(90deg, transparent, rgba(140, 255, 140, 0.08), rgba(255, 255, 255, 0.06), transparent);
+  animation: mistFlow 30s ease-in-out infinite;
+}
+
+.smoke-a {
+  left: -20%;
+  top: 15%;
+}
+
+.smoke-b {
+  right: -20%;
+  bottom: 10%;
+  animation-duration: 42s;
+  animation-delay: -10s;
+  animation-direction: reverse; /* flows in opposite direction */
+}
+
+.smoke-c {
+  left: -10%;
+  bottom: 30%;
+  width: 100vmax;
+  height: 30vmax;
+  opacity: 0.28;
+  animation-duration: 54s;
+  animation-delay: -25s;
+}
+
+.smoke-d {
+  left: -30%;
+  top: 40%;
+  width: 130vmax;
+  height: 45vmax;
+  opacity: 0.32;
+  animation-duration: 35s;
+  animation-delay: -5s;
+}
+
+.smoke-e {
+  right: -30%;
+  top: 5%;
+  width: 110vmax;
+  height: 35vmax;
+  opacity: 0.34;
+  animation-duration: 48s;
+  animation-delay: -18s;
+  animation-direction: reverse;
+}
+
+.starfield {
+  inset: 0;
+  opacity: 0.45;
+  filter: blur(1.5px); /* Soften particles into glowing mist dust */
+  background-image:
+    radial-gradient(circle, rgba(140, 255, 140, 0.7) 0 1.2px, transparent 1.5px),
+    radial-gradient(circle, rgba(255, 255, 255, 0.4) 0 1px, transparent 1.2px);
+  background-size: 130px 111px, 217px 189px;
+  background-position: 0 0, 32px 54px;
+  animation: particles 38s linear infinite;
+}
+
+.starfield-dense {
+  opacity: 0.6;
+  filter: blur(0.8px);
+  background-image:
+    radial-gradient(circle, rgba(140, 255, 140, 0.8) 0 1px, transparent 1.2px),
+    radial-gradient(circle, rgba(255, 255, 255, 0.5) 0 0.8px, transparent 1px);
+  background-size: 70px 61px, 110px 93px;
+  background-position: 0 0, 15px 22px;
+  animation: particles 22s linear infinite; /* flows faster! */
+}
+
+/* Circles removed */
+.teaser-ring {
+  display: none;
+}
+
+.countdown-panel {
+  position: relative;
+  z-index: 2;
+  width: min(94vw, 1040px);
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--text);
+  text-shadow:
+    0 0 16px var(--glow),
+    0 0 38px rgba(255, 255, 255, 0.08);
+  animation: reveal 1.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  margin-top: 6vh;
+}
+
+.kicker {
+  margin: 0 0 clamp(0.45rem, 1.2vw, 0.7rem);
+  font-size: clamp(1.35rem, 3.8vw, 2.55rem);
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+}
+
+.counter {
+  display: grid;
+  grid-template-columns: minmax(3.2rem, 1fr) auto minmax(3.2rem, 1fr) auto minmax(3.2rem, 1fr) auto minmax(3.2rem, 1fr) auto minmax(3.2rem, 1fr);
+  align-items: start;
+  gap: clamp(0.1rem, 1.2vw, 0.9rem);
+}
+
+.time-block {
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+}
+
+.value,
+.colon {
+  color: #fff;
+  font-size: clamp(2.45rem, 8.3vw, 6.1rem);
+  line-height: 0.86;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  font-variant-numeric: tabular-nums;
+}
+
+.value {
+  min-width: 2ch;
+  display: inline-flex;
+  justify-content: center;
+  height: var(--digit-height);
+  vertical-align: top;
+  will-change: transform, opacity, filter, text-shadow;
+}
+
+.digit {
+  display: inline-block;
+  width: 1ch;
+  height: var(--digit-height);
+  overflow: hidden;
+  line-height: 0.86;
+  text-align: center;
+}
+
+.digit-scroll {
+  display: grid;
+  transform: translateY(calc(-1 * var(--digit-height)));
+  animation: digitScroll 360ms cubic-bezier(0.16, 0.82, 0.18, 1) both;
+}
+
+.digit-scroll span {
+  display: block;
+  height: var(--digit-height);
+  line-height: 0.86;
+}
+
+.colon {
+  opacity: 0.86;
+  transform: translateY(-0.03em);
+  letter-spacing: 0;
+}
+
+.label {
+  margin-top: clamp(0.75rem, 1.8vw, 1.25rem);
+  color: var(--soft-text);
+  font-size: clamp(0.5rem, 1.2vw, 0.82rem);
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-shadow: 0 0 12px rgba(255, 255, 255, 0.09);
+}
+
+.value.is-ticking {
+  animation: tickGlow 360ms cubic-bezier(0.2, 0.92, 0.22, 1) both;
+}
+
+.digit.is-ticking {
+  animation: digitGlow 360ms cubic-bezier(0.2, 0.92, 0.22, 1) both;
+}
+
+.controls {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  padding: 0.42rem;
+  border: 1px solid var(--control-line);
+  background: rgba(5, 5, 5, 0.32);
+  backdrop-filter: blur(18px);
+  animation: reveal 1.2s ease 0.45s both;
+}
+
+.icon-button {
+  width: 2.45rem;
+  height: 2.45rem;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid var(--control-line);
+  background: rgba(255, 255, 255, 0.045);
+  color: white;
+  cursor: pointer;
+  transition: background 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.icon-button:hover {
+  transform: translateY(-1px);
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.icon-button[aria-pressed="true"] {
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 0 26px rgba(255, 255, 255, 0.16);
+}
+
+.icon-button svg {
+  width: 1.28rem;
+  height: 1.28rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.985);
+    filter: blur(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes drift {
+  from {
+    transform: translate3d(-1.2%, -0.8%, 0) scale(1);
+  }
+
+  to {
+    transform: translate3d(1.1%, 1.2%, 0) scale(1.04);
+  }
+}
+
+@keyframes smokeMove {
+  from {
+    transform: translate3d(-3%, 1%, 0) rotate(0deg) scale(1);
+  }
+  to {
+    transform: translate3d(4%, -2%, 0) rotate(7deg) scale(1.08);
+  }
+}
+
+@keyframes mistFlow {
+  0% {
+    transform: translate3d(-40vw, 0, 0) scaleX(1);
+  }
+  50% {
+    transform: translate3d(20vw, 4vh, 0) scaleX(1.1);
+  }
+  100% {
+    transform: translate3d(80vw, 0, 0) scaleX(1);
+  }
+}
+
+@keyframes particles {
+  from {
+    background-position: 0 0, 0 0;
+  }
+  to {
+    background-position: 580px 180px, 910px -250px;
+  }
+}
+
+@keyframes rotateSlow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes digitScroll {
+  0% {
+    transform: translateY(calc(-1 * var(--digit-height)));
+  }
+
+  100% {
+    transform: translateY(0);
+  }
+}
+
+@keyframes digitGlow {
+  0% {
+    filter: blur(1px);
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.16);
+  }
+
+  45% {
+    filter: blur(0);
+    text-shadow:
+      0 0 18px rgba(255, 255, 255, 0.3),
+      0 0 42px rgba(255, 255, 255, 0.16);
+  }
+
+  100% {
+    filter: blur(0);
+    text-shadow: inherit;
+  }
+}
+
+@keyframes tickGlow {
+  0% {
+    opacity: 0.72;
+    transform: perspective(580px) rotateX(10deg) scale(0.99);
+    filter: blur(1px);
+    text-shadow:
+      0 0 8px rgba(255, 255, 255, 0.12),
+      0 0 24px rgba(255, 255, 255, 0.1);
+  }
+
+  42% {
+    opacity: 1;
+    transform: perspective(580px) rotateX(0deg) scale(1.045);
+    filter: blur(0);
+    text-shadow:
+      0 0 18px rgba(255, 255, 255, 0.26),
+      0 0 46px rgba(255, 255, 255, 0.16);
+  }
+
+  100% {
+    opacity: 1;
+    transform: perspective(580px) rotateX(0deg) scale(1);
+    filter: blur(0);
+    text-shadow:
+      0 0 16px var(--glow),
+      0 0 38px rgba(255, 255, 255, 0.08);
+  }
+}
+
+@media (max-width: 720px) {
+  .stage {
+    min-height: 100dvh;
+  }
+
+  .countdown-panel {
+    width: min(97vw, 520px);
+  }
+
+  .counter {
+    gap: 0.14rem;
+  }
+
+  .value,
+  .colon {
+    font-size: clamp(1.55rem, 10.4vw, 3.25rem);
+    letter-spacing: 0.055em;
+  }
+
+  .label {
+    margin-top: 0.7rem;
+    font-size: clamp(0.36rem, 2vw, 0.58rem);
+    letter-spacing: 0.11em;
+  }
+
+  .controls {
+    top: 0.75rem;
+    right: 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ==========================================================================
+   Custom Timer Modal & Alarm Screen
+   ========================================================================== */
+
+/* Settings Modal */
+.modal {
+  display: none;
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.82);
+  backdrop-filter: blur(10px);
+  place-items: center;
+}
+
+.modal.is-open {
+  display: grid !important;
+}
+
+.modal-content {
+  background: rgba(12, 12, 12, 0.85);
+  border: 1px solid var(--control-line);
+  padding: clamp(1.2rem, 4vw, 2.2rem);
+  width: min(90vw, 440px);
+  border-radius: 8px;
+  text-align: left;
+  box-shadow: 
+    0 0 40px rgba(0, 0, 0, 0.8),
+    0 0 25px rgba(255, 255, 255, 0.05);
+  color: white;
+  position: relative;
+  animation: reveal 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.modal-content h2 {
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: 2px;
+  margin-top: 0;
+  margin-bottom: 1.5rem;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--control-line);
+  padding-bottom: 0.8rem;
+}
+
+.close-btn {
+  position: absolute;
+  top: 1rem;
+  right: 1.28rem;
+  font-size: 2rem;
+  font-weight: 300;
+  cursor: pointer;
+  color: var(--soft-text);
+  line-height: 1;
+  transition: color 180ms ease;
+}
+
+.close-btn:hover {
+  color: white;
+}
+
+.setting-group {
+  margin-bottom: 1.45rem;
+}
+
+.setting-group label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  color: var(--soft-text);
+  text-transform: uppercase;
+}
+
+.radio-group {
+  display: flex;
+  gap: 1.5rem;
+  margin-top: 0.4rem;
+}
+
+.radio-group label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 400;
+  font-size: 0.88rem;
+  text-transform: none;
+  cursor: pointer;
+  color: white;
+}
+
+.radio-group input[type="radio"] {
+  accent-color: white;
+  cursor: pointer;
+}
+
+.input-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.6rem;
+}
+
+.input-row input {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--control-line);
+  color: white;
+  padding: 0.5rem;
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  transition: border-color 180ms ease, background 180ms ease;
+}
+
+.input-row input:focus {
+  outline: none;
+  border-color: rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.input-row input[type="number"] {
+  width: 76px;
+  text-align: center;
+}
+
+.input-row input[type="datetime-local"] {
+  width: 100%;
+}
+
+.input-label {
+  font-size: 0.8rem;
+  color: var(--soft-text);
+}
+
+.or-divider {
+  text-align: center;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: rgba(255, 255, 255, 0.35);
+  margin: 1rem 0;
+}
+
+.setting-group input[type="checkbox"] {
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 0.5rem;
+  accent-color: white;
+  cursor: pointer;
+}
+
+.setting-group label:has(input[type="checkbox"]) {
+  text-transform: none;
+  font-weight: 500;
+  font-size: 0.85rem;
+  cursor: pointer;
+  color: white;
+}
+
+.btn {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--control-line);
+  color: white;
+  padding: 0.8rem 1.5rem;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  cursor: pointer;
+  width: 100%;
+  transition: background 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.6);
+  box-shadow: 0 0 15px rgba(255, 255, 255, 0.08);
+}
+
+/* Alarm Screen */
+.alarm-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.96);
+  z-index: 200;
+  place-items: center;
+  overflow-y: auto;
+  padding: 2rem 0;
+  animation: flashGreenVignette 2s infinite alternate ease-in-out;
+}
+
+.alarm-overlay.is-active {
+  display: grid !important;
+}
+
+@keyframes flashGreenVignette {
+  0% { 
+    box-shadow: inset 0 0 80px rgba(0, 0, 0, 1), inset 0 0 40px rgba(140, 255, 140, 0.1);
+  }
+  100% { 
+    box-shadow: inset 0 0 180px rgba(0, 0, 0, 1), inset 0 0 100px rgba(140, 255, 140, 0.25);
+  }
+}
+
+.doomsday-threat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  max-width: 600px;
+  width: 90%;
+  padding: 1.5rem;
+  animation: reveal 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.doomsday-image {
+  width: min(80vw, 360px);
+  border-radius: 12px;
+  border: 2px solid rgba(140, 255, 140, 0.4);
+  box-shadow: 0 0 35px rgba(140, 255, 140, 0.35);
+  margin-bottom: 1.8rem;
+  animation: doomsdayPulse 2.5s ease-in-out infinite alternate;
+}
+
+@keyframes doomsdayPulse {
+  0% {
+    transform: scale(0.98);
+    box-shadow: 0 0 25px rgba(140, 255, 140, 0.25);
+    border-color: rgba(140, 255, 140, 0.2);
+  }
+  100% {
+    transform: scale(1.02);
+    box-shadow: 0 0 45px rgba(140, 255, 140, 0.65);
+    border-color: rgba(140, 255, 140, 0.65);
+  }
+}
+
+.glow-text-green {
+  font-size: clamp(2.2rem, 9vw, 3.8rem);
+  font-weight: 900;
+  color: #ffffff;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  margin-bottom: 0.3rem;
+  text-shadow: 
+    0 0 10px rgba(140, 255, 140, 0.8),
+    0 0 30px rgba(140, 255, 140, 0.5),
+    0 0 60px rgba(140, 255, 140, 0.3);
+  animation: textPulse 1.5s ease-in-out infinite alternate;
+}
+
+@keyframes textPulse {
+  0% {
+    text-shadow: 
+      0 0 10px rgba(140, 255, 140, 0.6),
+      0 0 20px rgba(140, 255, 140, 0.3);
+    transform: scale(0.99);
+  }
+  100% {
+    text-shadow: 
+      0 0 15px rgba(140, 255, 140, 0.9),
+      0 0 35px rgba(140, 255, 140, 0.6),
+      0 0 70px rgba(140, 255, 140, 0.4);
+    transform: scale(1.01);
+  }
+}
+
+.threat-sub {
+  font-size: clamp(0.9rem, 2.5vw, 1.25rem) !important;
+  margin-bottom: 2rem;
+  letter-spacing: 4px !important;
+  color: rgba(140, 255, 140, 0.85) !important;
+  text-shadow: 0 0 10px rgba(140, 255, 140, 0.3);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.alarm-btn {
+  background: white !important;
+  color: black !important;
+  border-color: white !important;
+}
+
+.alarm-btn:hover {
+  background: rgba(255, 255, 255, 0.85) !important;
+  box-shadow: 0 0 25px rgba(255, 255, 255, 0.3);
+}
